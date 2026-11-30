@@ -41,7 +41,7 @@ website/
 │   ├── bootstrap4-neon-glow.min.css
 │   └── custom.css
 ├── js/
-│   └── writeups.js       loads Medium posts into the WriteUps list
+│   └── writeups.js       renders Medium posts as WriteUps cards
 ├── files/
 │   └── Moamen-Hamed-CV.pdf
 └── images/
@@ -82,15 +82,16 @@ CTF Player | I will be something great!` under the heading.
   the Medium profile.
 - **CV:** the navbar links to `files/Moamen-Hamed-CV.pdf` with the
   `download` attribute.
-- **WriteUps:** `writeups.html` lists posts from `js/writeups.js`,
-  which fetches Medium's RSS feed through RSS2JSON (Medium's feed does
-  not allow direct browser requests). New Medium posts appear
-  automatically; an empty or error message is shown if none can be
-  loaded.
-- **Colors:** `css/custom.css` defines the palette sampled from
-  darkstar7471.com as `--ds-*` variables: background `#0c0d16`, text
-  `#e4e2ff`, muted `#a0a0a0`, dark grey `#6f6974`, accent `#714cdf`,
-  and border `#28293e`.
+- **WriteUps:** `writeups.html` renders Medium posts as a responsive
+  card grid (thumbnail, title, excerpt, date, and reading time) from
+  `js/writeups.js`, which fetches Medium's RSS feed through RSS2JSON
+  (Medium's feed does not allow direct browser requests). New Medium
+  posts appear automatically; an empty or error panel is shown if none
+  can be loaded.
+- **Colors:** `css/custom.css` defines a palette inspired by
+  sckull.github.io as `--ds-*` variables: background `#080808`, text
+  `#f7f7f7`, muted `#b3b3b3`, dark grey `#8a8a8a`, coral accent
+  `#e5674f`, and border `#2a2a2a`.
 - **Base theme/fonts:** the theme is in
   `css/bootstrap4-neon-glow.min.css`. Roboto and Hack are loaded from
   public CDNs.
