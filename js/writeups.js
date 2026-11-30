@@ -153,7 +153,7 @@
       });
 
       if (!items.length) {
-        if (intro) intro.textContent = "No posts yet.";
+        if (intro) intro.textContent = "0 posts in this section.";
         showStatus("No write-ups published yet. Check back soon.");
         return;
       }
@@ -162,7 +162,7 @@
         intro.textContent =
           items.length +
           (items.length === 1 ? " post" : " posts") +
-          " from Medium";
+          " in this section";
       }
 
       items.slice(0, MAX_POSTS).forEach(function (item) {

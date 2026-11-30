@@ -83,7 +83,8 @@ a:hover {
 .writeups-title {
   margin: 0;
   color: var(--ds-text);
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  line-height: 1.1;
 }
 
 .writeups-intro {
@@ -92,13 +93,37 @@ a:hover {
 }
 
 .writeups-head {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.writeups-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.35rem;
+  color: var(--ds-muted);
+  font-size: 0.85rem;
+}
+
+.writeups-breadcrumb a {
+  color: var(--ds-accent);
+  text-decoration: none;
+}
+
+.writeups-breadcrumb a:hover {
+  color: var(--ds-accent-hover);
+  text-decoration: underline;
+}
+
+.writeups-breadcrumb .writeups-sep {
+  color: var(--ds-muted-dark);
 }
 
 .writeup-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
+  column-gap: 1.5rem;
+  row-gap: 2.25rem;
 }
 
 @media (min-width: 700px) {
@@ -115,19 +140,11 @@ a:hover {
 
 .writeup-card {
   overflow: hidden;
-  background-color: var(--ds-surface);
-  border: 1px solid var(--ds-border);
-  border-radius: 9px;
-  transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: transform 0.18s ease;
 }
 
 .writeup-card:hover {
   transform: translateY(-2px);
-  border-color: var(--ds-accent);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 .writeup-card-link,
@@ -146,7 +163,6 @@ a:hover {
   overflow: hidden;
   aspect-ratio: 16 / 9;
   background: linear-gradient(135deg, var(--ds-surface-alt), #0d0f0e);
-  border-bottom: 1px solid var(--ds-border);
 }
 
 .writeup-thumb img {
@@ -154,6 +170,11 @@ a:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.writeup-card:hover .writeup-thumb img {
+  transform: scale(1.02);
 }
 
 .writeup-thumb-mark {
@@ -169,7 +190,7 @@ a:hover {
   flex: 1;
   flex-direction: column;
   gap: 0.55rem;
-  padding: 1rem 1.05rem 1.15rem;
+  padding: 0.95rem 0 0;
 }
 
 .writeup-title {
@@ -178,6 +199,7 @@ a:hover {
   margin: 0;
   color: var(--ds-text-light);
   font-size: 1.05rem;
+  font-weight: 700;
   line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
