@@ -23,8 +23,12 @@
 
   function stripHtml(html) {
     if (!html) return "";
+    var spaced = String(html).replace(
+      /<(?:br|\/(?:p|div|li|h[1-6]|blockquote))\s*\/?>/gi,
+      " ",
+    );
     var tmp = document.createElement("div");
-    tmp.innerHTML = html;
+    tmp.innerHTML = spaced;
     return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
   }
 
