@@ -1,0 +1,53 @@
+name: Sync Medium write-ups
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/sync-medium.mjs"
+      - ".github/workflows/sync-medium.yml"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: medium-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Mirror Medium posts
+        run: node scripts/sync-medium.mjs
+
+      - name: Commit generated pages
+        id: commit
+        run: |
+          git config user.name "mrrmano"
+          git config user.email "mrrmano@users.noreply.github.com"
+          git add writeups sitemap.xml
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Sync Medium write-ups"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || true

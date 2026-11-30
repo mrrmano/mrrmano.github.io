@@ -16,7 +16,8 @@ Moamen Hamed ("MRrMano").
 - `profiles.html` — social and security profiles
 - `experience.html` — experience and dates
 - `certifications.html` — certifications and verification links
-- `writeups.html` — latest Medium posts, loaded automatically
+- `writeups.html` — latest Medium posts as cards
+- `writeups/<slug>/` — mirrored copy of each Medium post, generated automatically
 - `resources.html` — redirect to `profiles.html`
 - `blog.html` — redirect to Medium
 - `404.html` — custom GitHub Pages not-found page
@@ -31,12 +32,21 @@ website/
 ├── experience.html
 ├── certifications.html
 ├── writeups.html
+├── writeups/
+│   ├── posts.json        generated index of mirrored posts
+│   └── <slug>/
+│       └── index.html    generated copy of a Medium post
 ├── resources.html
 ├── blog.html
 ├── 404.html
 ├── robots.txt
 ├── sitemap.xml
 ├── .nojekyll
+├── .github/
+│   └── workflows/
+│       └── sync-medium.yml
+├── scripts/
+│   └── sync-medium.mjs   generates post pages from the Medium RSS feed
 ├── css/
 │   ├── bootstrap4-neon-glow.min.css
 │   └── custom.css
@@ -85,9 +95,17 @@ CTF Player | I will be something great!` under the heading.
 - **WriteUps:** `writeups.html` renders Medium posts as a responsive
   card grid (thumbnail, title, excerpt, date, and reading time) from
   `js/writeups.js`, which fetches Medium's RSS feed through RSS2JSON
-  (Medium's feed does not allow direct browser requests). New Medium
-  posts appear automatically; an empty or error panel is shown if none
-  can be loaded.
+  (Medium's feed does not allow direct browser requests). Cards link to
+  the local mirrored post when it exists, otherwise to Medium.
+- **Medium mirror:** `scripts/sync-medium.mjs` downloads the Medium RSS
+  feed and writes a matching page for every post under
+  `writeups/<slug>/index.html`, plus `writeups/posts.json` and the post
+  URLs in `sitemap.xml`. The GitHub Actions workflow
+  `.github/workflows/sync-medium.yml` runs it every hour and on
+  manual dispatch, commits any new pages, and rebuilds GitHub Pages.
+  Run `node scripts/sync-medium.mjs` locally to refresh immediately.
+  Example:
+  `https://mrrmano.github.io/writeups/THM-Crack-the-Hash-Walkthrough-Lab/`.
 - **Colors:** `css/custom.css` defines a palette inspired by
   sckull.github.io as `--ds-*` variables: background `#080808`, text
   `#f7f7f7`, muted `#b3b3b3`, dark grey `#8a8a8a`, blue accent

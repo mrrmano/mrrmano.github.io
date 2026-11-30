@@ -1,0 +1,15 @@
+{
+  "source": "https://medium.com/feed/@Mrrmano",
+  "posts": [
+    {
+      "slug": "THM-Crack-the-Hash-Walkthrough-Lab",
+      "title": "TryHackMe — Crack the Hash Walkthrough Lab",
+      "mediumUrl": "https://medium.com/@Mrrmano/tryhackme-crack-the-hash-walkthrough-lab-9ec761c63529",
+      "url": "writeups/THM-Crack-the-Hash-Walkthrough-Lab/",
+      "date": "2026-11-27",
+      "excerpt": "Hello Hackers, Bug Bounty Hunters, and Cybersecurity Trainers! As my first write-up, I will talk today about how I solved the Crack the Hash Challenge room! Crack the hash room logo —…",
+      "image": "https://cdn-images-1.medium.com/max/400/0*wX_YiH0FmGooLXEG.jpeg",
+      "readingTime": 5
+    }
+  ]
+}

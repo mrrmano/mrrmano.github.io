@@ -11,9 +11,22 @@
     <meta name="theme-color" content="#080808" />
     <meta name="color-scheme" content="dark" />
 
+    <script>
+      // Keep old-style post URLs working:
+      // /writeups.html/<slug> -> /writeups/<slug>/
+      (function () {
+        var match = window.location.pathname.match(
+          /^\/writeups\.html\/([^/]+)\/?$/,
+        );
+        if (match) {
+          window.location.replace("/writeups/" + match[1] + "/");
+        }
+      })();
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=3" />
     <link rel="stylesheet" href="/css/bootstrap4-neon-glow.min.css" />
-    <link rel="stylesheet" href="/css/custom.css?v=3" />
+    <link rel="stylesheet" href="/css/custom.css?v=4" />
 
     <link
       href="https://fonts.googleapis.com/css?family=Roboto&amp;display=swap"

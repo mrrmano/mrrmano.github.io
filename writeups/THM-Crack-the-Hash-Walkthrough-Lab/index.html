@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <title>[MRrMano]</title>
+    <meta name="description" content="Aspiring SOC Analyst | Python Instructor | CTF Player" />
+    <meta name="author" content="Moamen Hamed (MRrMano)" />
+    <meta name="theme-color" content="#080808" />
+    <meta name="color-scheme" content="dark" />
+    <link
+      rel="canonical"
+      href="https://mrrmano.github.io/writeups/THM-Crack-the-Hash-Walkthrough-Lab/"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../../images/favicon.svg?v=3"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="[MRrMano]" />
+    <meta property="og:description" content="Aspiring SOC Analyst | Python Instructor | CTF Player" />
+    <meta
+      property="og:url"
+      content="https://mrrmano.github.io/writeups/THM-Crack-the-Hash-Walkthrough-Lab/"
+    />
+    <meta property="og:image" content="https://cdn-images-1.medium.com/max/400/0*wX_YiH0FmGooLXEG.jpeg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="[MRrMano]" />
+    <meta name="twitter:description" content="Aspiring SOC Analyst | Python Instructor | CTF Player" />
+    <meta name="twitter:image" content="https://cdn-images-1.medium.com/max/400/0*wX_YiH0FmGooLXEG.jpeg" />
+
+    <link
+      rel="stylesheet"
+      href="../../css/bootstrap4-neon-glow.min.css"
+    />
+    <link rel="stylesheet" href="../../css/custom.css?v=4" />
+
+    <link
+      href="https://fonts.googleapis.com/css?family=Roboto&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/font-hack/2.020/css/hack.min.css"
+    />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="navbar-dark text-white">
+      <div class="container">
+        <nav
+          class="navbar px-0 navbar-expand-lg navbar-dark"
+          aria-label="Main navigation"
+        >
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-toggle="collapse"
+            data-target="#navbarNavAltMarkup"
+            aria-controls="navbarNavAltMarkup"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+            <div class="navbar-nav mr-auto">
+              <a
+                href="../../index.html"
+                class="p-3 text-decoration-none text-light"
+                >Home</a
+              >
+              <a
+                href="../../projects.html"
+                class="p-3 text-decoration-none text-light"
+                >Projects</a
+              >
+              <a
+                href="../../profiles.html"
+                class="p-3 text-decoration-none text-light"
+                >Profiles</a
+              >
+              <a
+                href="../../experience.html"
+                class="p-3 text-decoration-none text-light"
+                >Experience</a
+              >
+              <a
+                href="../../certifications.html"
+                class="p-3 text-decoration-none text-light"
+                >Certifications</a
+              >
+              <a
+                href="../../writeups.html"
+                class="p-3 text-decoration-none text-light"
+                aria-current="page"
+                ><u>WriteUps</u></a
+              >
+            </div>
+            <div class="navbar-nav">
+              <a
+                href="../../files/Moamen-Hamed-CV.pdf"
+                class="p-3 text-decoration-none text-light"
+                download
+                >CV</a
+              >
+              <a
+                href="https://medium.com/@Mrrmano"
+                class="p-3 text-decoration-none text-light"
+                target="_blank"
+                rel="noopener"
+                >Blog</a
+              >
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <main id="main" class="jumbotron bg-transparent mb-0 radius-0">
+      <div class="container">
+        <article class="post">
+          <nav class="writeups-breadcrumb" aria-label="Breadcrumb">
+            <a href="../../index.html">Home</a>
+            <span class="writeups-sep" aria-hidden="true">/</span>
+            <a href="../../writeups.html">WriteUps</a>
+            <span class="writeups-sep" aria-hidden="true">/</span>
+            <span aria-current="page">TryHackMe — Crack the Hash Walkthrough Lab</span>
+          </nav>
+
+          <header class="post-header">
+            <h1 class="post-title">TryHackMe — Crack the Hash Walkthrough Lab</h1>
+            <div class="post-meta text-mono">
+              <time datetime="2026-11-27">Nov 27, 2026</time>
+              <span class="writeup-dot" aria-hidden="true"></span>
+              <span>5 min read</span>
+              <span class="writeup-dot" aria-hidden="true"></span>
+              <a href="https://medium.com/@Mrrmano/tryhackme-crack-the-hash-walkthrough-lab-9ec761c63529" target="_blank" rel="noopener"
+                >Originally on Medium</a
+              >
+            </div>
+          </header>
+
+          <div class="post-content">
+<p>Hello Hackers, Bug Bounty Hunters, and Cybersecurity Trainers!</p><p>As my first write-up, I will talk today about how I solved the <a href="https://tryhackme.com/room/crackthehash" target="_blank" rel="noopener">Crack the Hash Challenge</a> room!</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/400/0*wX_YiH0FmGooLXEG.jpeg" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>Crack the hash room logo — TryHackMe.com</figcaption></figure><p>So, in this challenge room, our target is to solve some hashes with different kinds of hash formats (from <a href="https://en.wikipedia.org/wiki/MD5" target="_blank" rel="noopener">MD5</a>, <a href="https://en.wikipedia.org/wiki/SHA-2" target="_blank" rel="noopener">SHA-265</a>, etc.), as it&#39;s vital knowledge to have as a cybersecurity analyst. For me, I fully depended on HashCat, as it&#39;s one of the most used tools for hash cracking, next to JohnTheRipper, but for me, I decided to master HashCat, you can use AI to find better tools or even better websites for this work! There are a few online tools that could be perfect for this job, so let me note down what tools, videos, and documents I used for this lab.</p><ol><li><a href="https://hashcat.net/wiki/doku.php?id=example_hashes" target="_blank" rel="noopener">example_hashes</a> — HashCat Wiki with Hash codes, names, and some examples</li><li><a href="https://hashcat.net/hashcat/" target="_blank" rel="noopener">HashCat </a>— The main tool</li><li><a href="https://www.youtube.com/watch?v=dZuWykkd9VQ&amp;t=159s" target="_blank" rel="noopener">A tutorial about how to crack any password with HashCat</a></li><li><a href="https://github.com/blackploit/hash-identifier" target="_blank" rel="noopener">hash-identifier</a> — Cmd tool for identifying hashes; comes built in in <a href="https://www.kali.org/" target="_blank" rel="noopener">Kali Linux</a></li><li>Also <a href="https://hashes.com/en/tools/hash_identifier" target="_blank" rel="noopener">Hashes.com</a>, very useful if you aren&#39;t used to Terminal yet</li></ol><p>So when you open the room, the first thing you will see is that the room is separated into two levels; both contain different types of hashes</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*BBnHbTdASv4JhmPUMGpjiA.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>Main page for the lab</figcaption></figure><p>The first hash we need to crack is “48bb6e862e54f2a795ffc4e541caed4d”. So, we need to “identify” our target first; it&#39;s like we want to open a door- we need to know what the lock type is so we can make a key copy of it. So first let&#39;s go to <a href="https://hashes.com/en/tools/hash_identifier" target="_blank" rel="noopener">Hashes.com</a> — as we mentioned previously — to identify it.</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/521/0*lfSvXj5Qe8ljnpP7.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>1st hash</figcaption></figure><p>After we crack it, you&#39;ll have the type (MD5) as the answer to the question — eas.y</p><p>BUT, for me, as Mr Mano (my handle, by the way), I want to do it professionally, not with an automated website; let&#39;s open Kali Linux!</p><p>The full <a href="https://www.youtube.com/watch?v=dZuWykkd9VQ&amp;t=159s" target="_blank" rel="noopener">tutorial</a> is in the resources; I won&#39;t mention it here</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*CA4sBHCW1HKRU5zOFdDcbQ.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure><p>Type your hash in Hash-Identifier: “48bb6e862e54f2a795ffc4e541caed4d”</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*2r7mIJy7R6uQQt6ebxvDcg.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure><p>Here you go. The (Possible hashes are the hashes that our hash should match</p><p>. Now we will use HashCat by typing</p><pre>hashcat -a 0 -m 0 &#39;48bb6e862e54f2a795ffc4e541caed4d&#39; rockyou.txt</pre><p>explained.</p><p><strong>-a 0</strong> — attack mode: straight dictionary attack. You feed it a wordlist; it tries each word—nothing clever; just brute iteration.</p><p><strong>-m 0</strong> — hash type: MD5. (HashCat Doc)</p><p><strong>‘48bb6e862e54f2a795ffc4e541caed4d’</strong> — the target hash.</p><p><strong>rockyou.txt</strong> — the dictionary. 14 million leaked passwords. It works because people reuse weak passwords, not because MD5 is hard — MD5 is <em>not</em> hard. No salt, fast to compute, and GPUs chew through billions per second. If this were bcrypt or Argon2, you would not casually be running this.</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*BfpkNQTJywj0s6ZfSkUckQ.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>1st hash</figcaption></figure><p>That&#39;s all the work: identify, find code, hashcat, cracked</p><p>Next question, please!</p><p>Target hash: “CBFDAC6008F9CAB4083784CBD1874F76618D2A97”</p><p>We identify the hash type first, which, as indicated by our trusty tools, is a SHA-1 hash:</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/542/0*Epak2pu5yV8zWGWA.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure><p>Its standard SHA-1 hash mode is 100 in HashCat</p><pre>hashcat -a 0 -m 100 &#39;CBFDAC6008F9CAB4083784CBD1874F76618D2A97&#39; rockyou.txt</pre><p>You will get our answer, “Password123”.</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*LIkIA77kvXcM7JdcoCTCuQ.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>2ed hash</figcaption></figure><p>Next! 3rd one!</p><p>Target hash: “$2y$12$Dwt1BZj6pcyc3Dy1FWZ5ieeUznr71EeNkJkUlypTsgbX1H68wsRom”</p><p>This one looks a bit scary; there&#39;s some $ in it, uppercase and lowercase, but to crack it, it&#39;s a bcrypt $2*$ — Blowfish (Unix) type; you can crack it in Hashcat by doing a mask for only 4 letters</p><pre>hashcat -a 3 -m 3200 &#39;$2y$12$Dwt1BZj6pcyc3Dy1FWZ5ieeUznr71EeNkJkUlypTsgbX1H68wsRom&#39; ?l?l?l?l</pre><p><strong>Breaking down the mask:</strong></p><ul><li>?l = lowercase a-z</li><li>?u = uppercase A-Z</li><li>?d = digit 0-9</li><li>?s = special characters</li><li>?a = all of the above</li></ul><p>Four ?l means every 4-letter lowercase combination: 26^4 = 456,976 guesses total. Trivial search space for MD5. For bcrypt at cost 12, even this small space will crawl on your integrated GPU — could still take a meaningful chunk of time rather than instantly.</p><p>If you want mixed case: ?u?l?l?l (capital first, common human pattern) or ?a?a?a?a for anything-goes, which balloons to ~94^4 ≈ 78 million.</p><p>We got it; it&#39;s “bleh”</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*lWhHDDxy0NbmdtudDOPpbg.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>4th hash</figcaption></figure><p>Last hash from level one, we got this</p><p>Target hash: “279412f945939ba78ce0758d3fd83daa”</p><p>It&#39;s MD4 type, so we will use the code</p><p>MD4 is -m 900 in Hashcat.</p><pre>hashcat -a 0 -m 900 279412f945939ba78ce0758d3fd83daa rockyou.txt</pre><p>The result is “Eternity22”</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*t3deB7btdNeuUsZQ1wB9hQ.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>5th hash</figcaption></figure><p>One here, mentioned only once, is NTLM Type</p><p>Target hash: “1DFECA0C002AE40B8619ECF94819CC1B”</p><p>NTLM is the hash format Windows uses to store account passwords. Under the hood, it’s just unsalted MD4 applied to the UTF-16LE encoding of the password — no salt, no cost factor, which makes it very fast to crack with a GPU.</p><p>The hashcat mode for NTLM is -m 1000:</p><pre>hashcat -a 0 -m 1000 1DFECA0C002AE40B8619ECF94819CC1B rockyou.txt</pre><p>Because NTLM has no salting, identical passwords across different accounts (or different machines) always produce the identical hash — which is also why NTLM hash dumps are a favorite target in real-world lateral movement attacks (e.g., via tools like Mimikatz or secretsdump), letting attackers reuse cracked or even uncracked hashes (pass-the-hash) to authenticate elsewhere on a network.</p><p>The result is “n63umy8lkf4i”.</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*ByYCr2-vu-2Piz3RLotJsQ.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>7th hash</figcaption></figure><p>Pre-last hash!</p><p>Target hash: $6$aReallyHardSalt$6WKUTqzq.UQQmrm0p/T7MPpMbGNnzXPMAXi4bJMl9be.cfi3/qxIf.hsGpS41BqMhSrHVXgMpdjS6xeKZAs02.</p><p>The $6$ prefix identifies this as sha512crypt — the format Linux uses in /etc/shadow for password storage, built with a salt (aReallyHardSalt) baked right into the hash string. This is different from a raw SHA-512 hash: it includes a salt and uses thousands of rounds of the SHA-512 function internally, making it much slower to crack than an unsalted hash, though still far weaker than bcrypt/Argon2 at comparable settings.</p><p>The hashcat mode for sha512crypt is -m 1800:</p><pre>hashcat -a 0 -m 1800 &#39;$6$aReallyHardSalt$6WKUTqzq.UQQmrm0p/T7MPpMbGNnzXPMAXi4bJMl9be.cfi3/qxIf.hsGpS41BqMhSrHVXgMpdjS6xeKZAs02.&#39; rockyou.txt</pre><p>and you will get “waka99”</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*nkG4aSGJXIX6LT6buG5yoA.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>8th hash</figcaption></figure><p>last hash!</p><p>Target hash: “e5d8870e5bdd26602cab8dbe07a942c8669e56d6”</p><p>SHA-1 is a 160-bit hash . It’s a general-purpose cryptographic hash, not designed for password storage so like MD4/MD5/NTLM, it’s fast to brute-force once computing power catches up</p><p>The hashcat mode for SHA-1 is -m 100:</p><pre>hashcat -a 0 -m 100 e5d8870e5bdd26602cab8dbe07a942c8669e56d6 rockyou.txt</pre><p>So its “481616481616” our answer.</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*QaJKEMEI9ItlutHlTvwvOA.png" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>9th hash — last one</figcaption></figure><p>and Congrats, ladys and gentelmen we done this room and got a new badge for our kit</p><p>It was a pretty good room to know basics of hash, i took time to search about thier kinds and what they used to, thanks for you time, always be a good person! until next write up!</p><figure><img alt="" src="https://cdn-images-1.medium.com/max/498/0*FaoqRMxxZEfzJDsd.gif" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure><img src="https://medium.com/_/stat?event=post.clientViewed&referrerSource=full_rss&postId=9ec761c63529" width="1" height="1" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          </div>
+
+          <footer class="post-footer">
+            <a href="../../writeups.html">&larr; All write-ups</a>
+            <a href="https://medium.com/@Mrrmano/tryhackme-crack-the-hash-walkthrough-lab-9ec761c63529" target="_blank" rel="noopener"
+              >Read on Medium &rarr;</a
+            >
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script
+      src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+      integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+      integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
+      integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
