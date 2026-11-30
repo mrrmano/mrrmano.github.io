@@ -90,8 +90,8 @@ CTF Player | I will be something great!` under the heading.
   can be loaded.
 - **Colors:** `css/custom.css` defines a palette inspired by
   sckull.github.io as `--ds-*` variables: background `#080808`, text
-  `#f7f7f7`, muted `#b3b3b3`, dark grey `#8a8a8a`, coral accent
-  `#e5674f`, and border `#2a2a2a`.
+  `#f7f7f7`, muted `#b3b3b3`, dark grey `#8a8a8a`, blue accent
+  `#99c0ed` with `#5d86ca` for highlights, and border `#2a2a2a`.
 - **Base theme/fonts:** the theme is in
   `css/bootstrap4-neon-glow.min.css`. Roboto and Hack are loaded from
   public CDNs.

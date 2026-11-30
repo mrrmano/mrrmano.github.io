@@ -1,5 +1,5 @@
 /* Palette inspired by sckull.github.io: near-black surfaces, off-white
-   text, and a coral accent. */
+   text, and blue section/highlight accents. */
 :root {
   --ds-bg: #080808;
   --ds-surface: #141817;
@@ -8,9 +8,9 @@
   --ds-text-light: #d5e1e8;
   --ds-muted: #b3b3b3;
   --ds-muted-dark: #8a8a8a;
-  --ds-accent: #e5674f;
-  --ds-accent-hover: #ff7a5c;
-  --ds-accent-bright: #ff9a7f;
+  --ds-accent: #99c0ed;
+  --ds-accent-hover: #5d86ca;
+  --ds-accent-bright: #5d86ca;
   --ds-border: #2a2a2a;
 }
 
@@ -34,6 +34,29 @@ a:hover {
 
 .text-light {
   color: var(--ds-text-light) !important;
+}
+
+.navbar-nav .text-light {
+  color: var(--ds-accent) !important;
+  transition: color 0.15s ease;
+}
+
+.navbar-nav .text-light:hover,
+.navbar-nav .text-light:focus {
+  color: var(--ds-accent-hover) !important;
+}
+
+.navbar-nav .text-light[aria-current="page"] {
+  color: var(--ds-accent-hover) !important;
+}
+
+.navbar-nav .text-light[aria-current="page"] u {
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ds-accent-hover);
+}
+
+.section-label {
+  color: var(--ds-accent);
 }
 
 .text-grey {
@@ -82,7 +105,7 @@ a:hover {
 
 .writeups-title {
   margin: 0;
-  color: var(--ds-text);
+  color: var(--ds-accent);
   font-size: clamp(2rem, 4.5vw, 3rem);
   line-height: 1.1;
 }
@@ -206,7 +229,7 @@ a:hover {
 }
 
 .writeup-card:hover .writeup-title {
-  color: var(--ds-accent);
+  color: var(--ds-accent-hover);
 }
 
 .writeup-excerpt {
