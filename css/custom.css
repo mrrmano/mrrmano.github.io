@@ -59,6 +59,21 @@ a:hover {
   color: var(--ds-accent);
 }
 
+.certification-list li {
+  white-space: nowrap;
+}
+
+.certification-list a {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .certification-list li,
+  .certification-list a {
+    white-space: normal;
+  }
+}
+
 .text-grey {
   color: var(--ds-muted) !important;
 }
