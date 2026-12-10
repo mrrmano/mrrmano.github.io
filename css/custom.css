@@ -63,13 +63,8 @@ a:hover {
   white-space: nowrap;
 }
 
-.certification-list a {
-  white-space: nowrap;
-}
-
 @media (max-width: 575.98px) {
-  .certification-list li,
-  .certification-list a {
+  .certification-list li {
     white-space: normal;
   }
 }
@@ -245,6 +240,16 @@ a:hover {
   line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+}
+
+.certification-list li {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .certification-list li {
+    white-space: normal;
+  }
 }
 
 .writeup-meta {
