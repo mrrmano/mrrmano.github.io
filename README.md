@@ -5,8 +5,7 @@ Moamen Hamed ("MRrMano").
 
 - Live: https://mrrmano.github.io
 - Name: Moamen Hamed ("MRrMano")
-- Tagline: Aspiring SOC Analyst | Python Instructor | CTF Player |
-  I will be something great!
+- Tagline: Aspiring SOC Analyst | Log Analysis, SIEM & Wireshark | Python | TryHackMe Top 20%
 - Blog: https://medium.com/@Mrrmano
 
 ## Pages
@@ -84,8 +83,7 @@ automatically.
   on narrow screens.
 - **Experience:** ordered Course Instructor, Student, then Help Desk
   Technician.
-- **Tagline:** replace `Aspiring SOC Analyst | Python Instructor |
-CTF Player | I will be something great!` under the heading.
+- **Tagline:** replace `Aspiring SOC Analyst | Log Analysis, SIEM & Wireshark | Python | TryHackMe Top 20%` under the heading.
 - **Navigation:** Home, Projects, Profiles, Experience,
   Certifications, and WriteUps are in the left nav group; CV and Blog
   are in a second group pushed to the right with `mr-auto`. Blog opens

@@ -13,7 +13,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://mrrmano.github.io";
 const FEED = "https://medium.com/feed/@Mrrmano";
-const TAGLINE = "Aspiring SOC Analyst | Python Instructor | CTF Player";
+const TAGLINE =
+  "Aspiring SOC Analyst | Log Analysis, SIEM & Wireshark | Python | TryHackMe Top 20%";
 const CSS_VERSION = "4";
 const MAX_POSTS = 12;
 
