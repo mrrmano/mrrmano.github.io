@@ -1,0 +1,10 @@
+# GitHub Pages does not execute Apache directives, but keeping explicit
+# cache semantics here documents the intended behavior.
+<IfModule mod_headers.c>
+  <FilesMatch "\\.(html|xml|json)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\\.(css|svg)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
