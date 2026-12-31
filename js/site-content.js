@@ -13,8 +13,13 @@
     const response = await fetch("https://mrrmano-admin-api.mrrmano.workers.dev/api/public", { cache: "no-store" });
     if (!response.ok) throw new Error("CMS content unavailable");
     const data = await response.json();
-    if (typeof data.faviconUrl === "string" && data.faviconUrl) {
-      try { const iconUrl = new URL(data.faviconUrl); if (iconUrl.protocol === "https:") { let icon = document.querySelector('link[rel~="icon"]'); if (!icon) { icon = document.createElement("link"); icon.rel = "icon"; document.head.append(icon); } icon.href = iconUrl.href; } } catch { /* Keep the existing site icon when the URL is invalid. */ }
+    const iconHref = data.faviconUploaded === true
+      ? "https://mrrmano-admin-api.mrrmano.workers.dev/favicon?v=" + encodeURIComponent(data.faviconUpdatedAt || "1")
+      : safeUrl(data.faviconUrl);
+    if (iconHref) {
+      let icon = document.querySelector('link[rel~="icon"]');
+      if (!icon) { icon = document.createElement("link"); icon.rel = "icon"; document.head.append(icon); }
+      icon.href = iconHref;
     }
     const tagline = document.querySelector("[data-cms-tagline]") ||
       document.querySelector("main .text-darkgrey.text-mono.my-2");
