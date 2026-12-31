@@ -91,11 +91,17 @@ function validContent(data) {
 async function readContent(env) {
   const stored = await env.SITE_CONTENT.get(CONTENT_KEY, "json");
   if (!stored) return DEFAULT_CONTENT;
-  // One-time correction for the previous default that kept restoring Top 15%.
-  if (stored.tagline === "Aspiring SOC Analyst | Log Analysis, SIEM & Wireshark | Python | Top 15% TryHackMe") {
-    stored.tagline = DEFAULT_CONTENT.tagline;
-    stored.faviconUrl = typeof stored.faviconUrl === "string" ? stored.faviconUrl : "";
+  // Run the legacy default correction once only. After the marker is set,
+  // KV is authoritative and no default or migration may overwrite saved edits.
+  const migrationKey = "site-content-migration-v1-top10";
+  const migrationDone = await env.SITE_CONTENT.get(migrationKey);
+  if (!migrationDone) {
+    if (stored.tagline === "Aspiring SOC Analyst | Log Analysis, SIEM & Wireshark | Python | Top 15% TryHackMe") {
+      stored.tagline = DEFAULT_CONTENT.tagline;
+    }
+    if (typeof stored.faviconUrl !== "string") stored.faviconUrl = "";
     await env.SITE_CONTENT.put(CONTENT_KEY, JSON.stringify(stored));
+    await env.SITE_CONTENT.put(migrationKey, "done");
   }
   return stored;
 }
