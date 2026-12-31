@@ -1,5 +1,5 @@
 {
-  "tagline": "Aspiring SOC Analyst | Log Analysis, SIEM & Wireshark | Python | Top 10% TryHackMe",
+  "tagline": "Aspiring SOC Analyst | Log Analysis, SIEM & Wireshark | Python | Top 9% TryHackMe",
   "homeParagraphs": [
     "I'm a 16-year-old cybersecurity student aspiring to work as a SOC analyst, with a focus on defensive security and an interest in how systems are defended. I enjoy hands-on learning and sharing what I learn.",
     "I teach Python while continuing to develop my own skills in the language.",
@@ -8,6 +8,11 @@
   "projectsIntro": "Selected projects and practical work.",
   "projects": [],
   "profiles": [
+    {
+      "platform": "LinkedIn",
+      "url": "https://www.linkedin.com/in/mrrmano/",
+      "handle": "mrrmano"
+    },
     {
       "platform": "GitHub",
       "url": "https://github.com/mrrmano",
@@ -26,11 +31,6 @@
     {
       "platform": "Codeforces",
       "url": "https://codeforces.com/profile/MRrMano",
-      "handle": "mrrmano"
-    },
-    {
-      "platform": "LinkedIn",
-      "url": "https://www.linkedin.com/in/mrrmano/",
       "handle": "mrrmano"
     },
     {
