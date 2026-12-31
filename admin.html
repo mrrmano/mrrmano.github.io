@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src https://api.github.com https://mrrmano-admin-api.mrrmano.workers.dev">
+<title>لوحة التعديل</title>
+<style>
+body{margin:0;background:#080808;color:#eee;font:15px system-ui,sans-serif}
+header{position:sticky;top:0;background:#141414;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
+button,select,input,label.b{font:inherit;background:#222;color:#eee;border:1px solid #444;border-radius:6px;padding:7px 10px}
+button.main{background:#eee;color:#000}
+#msg{width:100%;color:#9fd}
+iframe{width:100%;height:75vh;border:0;background:#000}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<span id="login"><input id="token" type="password" placeholder="GitHub token" autocomplete="current-password"> <button class="main" id="enter">دخول</button></span>
+<span id="tools" hidden>
+<select id="page"></select>
+<button class="main" id="save">حفظ ونشر</button>
+<button id="reload">تراجع عن الكل</button>
+<br>
+<button data-a="parent">تحديد أوسع</button>
+<button data-a="up">لأعلى</button>
+<button data-a="down">لأسفل</button>
+<button data-a="copy">نسخ (قسم جديد)</button>
+<button data-a="del">حذف</button>
+<button data-a="link">رابط</button>
+<label class="b">لون النص <input type="color" id="fg"></label>
+<label class="b">لون الخلفية <input type="color" id="bg"></label>
+<label class="b">صورة بعد المحدد <input type="file" id="img" accept="image/*" hidden></label>
+<label class="b">تحديث CV <input type="file" id="cv" accept="application/pdf" hidden></label>
+<label class="b">أيقونة الموقع <input type="file" id="icon" accept="image/png,image/jpeg,image/svg+xml" hidden></label>
+</span>
+<div id="msg">ألصق التوكن ثم ادخل.</div>
+</header>
+<iframe id="view" title="معاينة الصفحة" sandbox="allow-same-origin allow-scripts"></iframe>
+<script>
+const REPO='MRrMano/mrrmano.github.io';
+const PAGES=['index','projects','profiles','experience','certifications','writeups'].map(p=>p+'.html');
+const $=s=>document.querySelector(s), view=$('#view');
+let token='', sha='', path='', original='', sel=null, ready=false, dirty=false;
+const say=t=>$('#msg').textContent=t;
+const doc=()=>view.contentDocument;
+
+async function gh(file,body){
+  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${file}`,{
+    method:body?'PUT':'GET',cache:'no-store',
+    headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},
+    body:body&&JSON.stringify(body)});
+  if(r.status===404&&!body)return null;
+  const j=await r.json();
+  if(!r.ok)throw new Error(r.status+' '+j.message);
+  return j;
+}
+const b64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(s)};
+const decode=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\n/g,'')),x=>x.charCodeAt(0)));
+const encode=t=>b64(new TextEncoder().encode(t));
+const run=fn=>async e=>{try{await fn(e)}catch(err){say('خطأ: '+err.message)}};
+
+async function load(){
+  ready=false;sel=null;dirty=false;path=$('#page').value;
+  say('جار التحميل… انتظر');
+  const f=await gh(path);
+  if(!f)throw new Error('الصفحة غير موجودة');
+  sha=f.sha;original=decode(f.content);
+  const d=new DOMParser().parseFromString(original,'text/html');
+  // Only the old KV script may run, so its current text gets saved into the page.
+  d.querySelectorAll('script').forEach(s=>{
+    if(!(s.getAttribute('src')||'').includes('site-content.js')){s.dataset.t=s.getAttribute('type')||'';s.type='text/x-off'}
+  });
+  const base=d.createElement('base');base.href=location.origin+'/';base.id='adm-base';d.head.prepend(base);
+  view.onload=()=>setTimeout(start,6000);
+  view.srcdoc='<!doctype html>'+d.documentElement.outerHTML;
+}
+function start(){
+  const d=doc();
+  const st=d.createElement('style');st.id='adm-style';st.textContent='[data-adm]{outline:2px dashed #0cf!important}';d.head.append(st);
+  d.designMode='on';
+  d.addEventListener('click',e=>{e.preventDefault();pick(e.target)},true);
+  d.addEventListener('input',()=>dirty=true);
+  ready=true;
+  say('اضغط على أي نص لتعديله. تأكد أن النص الظاهر هو الأحدث قبل الحفظ.');
+}
+function pick(el){
+  if(!ready)return;
+  sel&&sel.removeAttribute('data-adm');
+  sel=(el===doc().body||el===doc().documentElement)?null:el;
+  sel&&sel.setAttribute('data-adm','');
+}
+function serialize(){
+  const d=doc().documentElement.cloneNode(true);
+  d.querySelectorAll('#adm-base,#adm-style,script[src*="site-content.js"]').forEach(n=>n.remove());
+  d.querySelectorAll('[data-adm]').forEach(n=>n.removeAttribute('data-adm'));
+  d.querySelectorAll('script[data-t]').forEach(s=>{s.dataset.t?s.setAttribute('type',s.dataset.t):s.removeAttribute('type');s.removeAttribute('data-t')});
+  const icon=d.querySelector('link[rel~="icon"]'), old=original.match(/<link[^>]*rel=["']icon["'][^>]*href=["']([^"']+)/i);
+  if(icon&&old&&icon.getAttribute('href').includes('workers.dev'))icon.setAttribute('href',old[1]);
+  return '<!doctype html>\n'+d.outerHTML+'\n';
+}
+async function putFile(file,content,msg){
+  const old=await gh(file);
+  await gh(file,{message:msg,content,sha:old?old.sha:undefined});
+}
+const fileBytes=async f=>new Uint8Array(await f.arrayBuffer());
+const safeName=f=>'images/'+Date.now()+'.'+(f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z]/g,'');
+
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+  if(!ready||!sel)return say('حدد عنصراً أولاً.');
+  const a=b.dataset.a;
+  if(a==='parent')return pick(sel.parentElement);
+  if(a==='up'&&sel.previousElementSibling)sel.previousElementSibling.before(sel);
+  if(a==='down'&&sel.nextElementSibling)sel.nextElementSibling.after(sel);
+  if(a==='copy'){const c=sel.cloneNode(true);c.removeAttribute('data-adm');sel.after(c);pick(c)}
+  if(a==='del'&&confirm('حذف العنصر المحدد؟')){sel.remove();sel=null}
+  if(a==='link'){
+    const l=sel.closest('a');if(!l)return say('حدد رابطاً.');
+    const u=prompt('الرابط',l.getAttribute('href'));
+    if(u&&!/^\s*(javascript|data):/i.test(u))l.setAttribute('href',u);
+  }
+  dirty=true;
+});
+for(const [id,prop] of [['#fg','color'],['#bg','background-color']])
+  $(id).oninput=e=>{if(!ready)return;(sel||doc().body).style.setProperty(prop,e.target.value,'important');dirty=true};
+
+$('#enter').onclick=run(async()=>{
+  token=$('#token').value.trim();
+  await gh('index.html');
+  $('#token').value='';$('#login').hidden=true;$('#tools').hidden=false;
+  $('#page').innerHTML=PAGES.map(p=>`<option>${p}</option>`).join('');
+  await load();
+});
+$('#page').onchange=run(async()=>{
+  if(dirty&&!confirm('لديك تعديلات غير محفوظة. تجاهلها؟')){$('#page').value=path;return}
+  await load();
+});
+$('#reload').onclick=run(load);
+$('#save').onclick=run(async()=>{
+  if(!ready)return say('انتظر انتهاء التحميل.');
+  const html=serialize();
+  const j=await gh(path,{message:'Edit '+path+' from admin',content:encode(html),sha});
+  sha=j.content.sha;original=html;dirty=false;
+  say('تم الحفظ. يظهر على الموقع خلال دقائق.');
+});
+$('#cv').onchange=run(async e=>{
+  const f=e.target.files[0];if(!f)return;
+  say('جار رفع الـCV…');
+  await putFile('files/Moamen-Hamed-CV.pdf',b64(await fileBytes(f)),'Update CV');
+  e.target.value='';say('تم تحديث الـCV.');
+});
+$('#img').onchange=run(async e=>{
+  const f=e.target.files[0];if(!f||!ready||!sel)return say('حدد مكان الصورة أولاً.');
+  const name=safeName(f);say('جار رفع الصورة…');
+  await putFile(name,b64(await fileBytes(f)),'Add image');
+  const img=doc().createElement('img');img.src=name;img.alt='';img.style.maxWidth='100%';
+  sel.after(img);dirty=true;e.target.value='';
+  say('أضيفت الصورة. اضغط حفظ (قد لا تظهر في المعاينة فوراً).');
+});
+$('#icon').onchange=run(async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(dirty)return say('احفظ تعديلاتك أولاً.');
+  const name=safeName(f);say('جار تغيير الأيقونة…');
+  await putFile(name,b64(await fileBytes(f)),'Add site icon');
+  for(const p of PAGES){
+    const x=await gh(p);if(!x)continue;
+    const t=decode(x.content), n=t.replace(/<link[^>]*rel=["']icon["'][^>]*>/i,`<link rel="icon" href="${name}">`);
+    if(n!==t)await gh(p,{message:'Change icon in '+p,content:encode(n),sha:x.sha});
+  }
+  e.target.value='';await load();
+});
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+</script>
+</body>
+</html>
