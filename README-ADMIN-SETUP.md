@@ -5,20 +5,19 @@ The admin interface is prepared on an isolated feature branch. It does not publi
 Worker endpoint: https://mrrmano-admin-api.mrrmano.workers.dev
 
 ## Architecture
-- Static admin interface: /my_admin_page/ on GitHub Pages.
-- Private API: Cloudflare Worker, restricted by CORS to https://mrrmano.github.io.
-- Sign-in: username mrrmano plus a password stored only as a Cloudflare Worker secret.
-- Publishing: a fine-grained GitHub token used only by the Worker to update data/site-content.json on main.
+- Static admin interface: `/my_admin_page/` on GitHub Pages.
+- Private API: Cloudflare Worker restricted by CORS to `https://mrrmano.github.io`.
+- Sign-in: username `mrrmano` plus a password held only as a Cloudflare Worker secret.
+- Content storage: a dedicated Cloudflare KV namespace, bound to the Worker as `SITE_CONTENT`.
 - Medium WriteUps remain controlled by the existing scheduled sync workflow.
 
 ## Required Worker secrets
-Add these as Secret text variables in the Worker settings. Never commit them to GitHub or paste them into chat.
+Add these as **Secret text** variables in the Worker settings. Never commit them to GitHub or paste them into chat.
 
-- ADMIN_PASSWORD: choose a unique, long password that is not used on another account.
-- SESSION_SECRET: generate a random value with at least 32 bytes of entropy.
-- GITHUB_TOKEN: a GitHub fine-grained personal access token restricted to the mrrmano/mrrmano.github.io repository, with Contents: Read and write only.
+- `ADMIN_PASSWORD` — choose a unique, long password that is not used on another account.
+- `SESSION_SECRET` — random secret with at least 32 bytes of entropy.
 
-The Worker is not ready for login until all three secrets are configured. The GitHub token is never sent to the browser.
+The Worker is not ready for admin login until both secrets are configured. The public website can read published CMS content without logging in.
 
 ## Rollback
-Disable or delete only the mrrmano-admin-api Worker to disable the CMS API. Existing public website pages continue to load from GitHub Pages. The mrrmano-staging repository remains an independent backup.
+Disable only the `mrrmano-admin-api` Worker to disable CMS access. Existing public website files continue to load from GitHub Pages. The `mrrmano-staging` repository remains an independent backup.

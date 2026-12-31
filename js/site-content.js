@@ -10,7 +10,7 @@
     return node;
   };
   const render = async () => {
-    const response = await fetch("data/site-content.json?v=1", { cache: "no-store" });
+    const response = await fetch("https://mrrmano-admin-api.mrrmano.workers.dev/api/public", { cache: "no-store" });
     if (!response.ok) throw new Error("CMS content unavailable");
     const data = await response.json();
     const tagline = document.querySelector("[data-cms-tagline]") ||
