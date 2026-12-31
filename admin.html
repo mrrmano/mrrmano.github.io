@@ -38,10 +38,9 @@ dialog{background:#141414;color:#eee;border:1px solid #444;border-radius:8px;max
 <label class="b">Update CV <input type="file" id="cv" accept="application/pdf" hidden></label>
 <label class="b">Site icon <input type="file" id="icon" accept="image/png,image/jpeg,image/svg+xml" hidden></label>
 </span>
-<button id="nocf">Remove Cloudflare</button>
 <div id="msg">Paste your token, then sign in.</div>
 </header>
-<dialog id="help"><h3>What each button does</h3><dl><dt><b>Page list</b></dt><dd>Choose which page to edit.</dd><dt><b>Save & publish</b></dt><dd>Commits this page to GitHub. Nothing on the page changes online until you press it.</dd><dt><b>Discard changes</b></dt><dd>Reloads the page and drops unsaved edits.</dd><dt><b>Select parent</b></dt><dd>Widens the selection, for example from a line to its whole section.</dd><dt><b>Move up / Move down</b></dt><dd>Reorders the selected element.</dd><dt><b>Duplicate</b></dt><dd>Copies the selection. Use it to add a new section, then edit the text.</dd><dt><b>Delete</b></dt><dd>Removes the selection.</dd><dt><b>Edit link</b></dt><dd>Changes the address of the selected link.</dd><dt><b>Text color / Background color</b></dt><dd>Colors the selection, or the whole current page if nothing is selected.</dd><dt><b>Insert image</b></dt><dd>Uploads an image and places it after the selection. Press Save afterwards.</dd><dt><b>Update CV</b></dt><dd>Replaces your CV file. Publishes immediately.</dd><dt><b>Site icon</b></dt><dd>Changes the browser tab icon on all pages. Publishes immediately.</dd><dt><b>Remove Cloudflare</b></dt><dd>Removes the Cloudflare script from all pages and deletes the old panel files.</dd><dt><b>Site name and headline</b></dt><dd>Every time you save, all pages and their search descriptions are matched to the page you saved.</dd></dl><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="help"><h3>What each button does</h3><dl><dt><b>Page list</b></dt><dd>Choose which page to edit.</dd><dt><b>Save & publish</b></dt><dd>Commits this page to GitHub. Nothing on the page changes online until you press it.</dd><dt><b>Discard changes</b></dt><dd>Reloads the page and drops unsaved edits.</dd><dt><b>Select parent</b></dt><dd>Widens the selection, for example from a line to its whole section.</dd><dt><b>Move up / Move down</b></dt><dd>Reorders the selected element.</dd><dt><b>Duplicate</b></dt><dd>Copies the selection. Use it to add a new section, then edit the text.</dd><dt><b>Delete</b></dt><dd>Removes the selection.</dd><dt><b>Edit link</b></dt><dd>Changes the address of the selected link.</dd><dt><b>Text color / Background color</b></dt><dd>Colors the selection, or the whole current page if nothing is selected.</dd><dt><b>Insert image</b></dt><dd>Uploads an image and places it after the selection. Press Save afterwards.</dd><dt><b>Update CV</b></dt><dd>Replaces your CV file. Publishes immediately.</dd><dt><b>Site icon</b></dt><dd>Changes the browser tab icon on all pages. Publishes immediately.</dd><dt><b>Site name and headline</b></dt><dd>Every time you save, all pages and their search descriptions are matched to the page you saved.</dd></dl><form method="dialog"><button>Close</button></form></dialog>
 <iframe id="view" title="معاينة الصفحة" sandbox="allow-same-origin allow-scripts"></iframe>
 <script>
 const REPO='MRrMano/mrrmano.github.io';
@@ -87,6 +86,9 @@ function start(){
   d.designMode='on';
   d.addEventListener('click',e=>{e.preventDefault();pick(e.target)},true);
   d.addEventListener('input',()=>dirty=true);
+  // Paste as plain text so it takes the site's own font and background.
+  d.addEventListener('paste',e=>{e.preventDefault();d.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
+  d.addEventListener('drop',e=>e.preventDefault());
   ready=true;
   say('Click any text to edit it. Check it is the latest text before saving.');
 }
@@ -104,6 +106,7 @@ function serialize(){
   const icon=d.querySelector('link[rel~="icon"]'), old=original.match(/<link[^>]*rel=["']icon["'][^>]*href=["']([^"']+)/i);
   if(icon&&old&&icon.getAttribute('href').includes('workers.dev'))icon.setAttribute('href',old[1]);
   const h=d.querySelector('[data-cms-tagline], main .text-darkgrey.text-mono.my-2');
+  if(h)h.textContent=h.textContent;
   if(h)d.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(m=>m.setAttribute('content',h.textContent.trim()));
   return '<!doctype html>\n'+d.outerHTML+'\n';
 }
@@ -178,24 +181,6 @@ $('#icon').onchange=run(async e=>{
     if(n!==t)await gh(p,{message:'Change icon in '+p,content:encode(n),sha:x.sha});
   }
   e.target.value='';await load();
-});
-$('#nocf').onclick=run(async()=>{
-  if(dirty)return say('Save your changes first.');
-  if(!confirm('Delete the Cloudflare files and the old admin panel?'))return say('Cancelled.');
-  for(const p of PAGES){
-    say('Cleaning '+p+'…');
-    const x=await gh(p);if(!x)continue;
-    const t=decode(x.content), n=t.replace(/[ \t]*<script[^>]*site-content\.js[^>]*>\s*<\/script>\r?\n?/gi,'');
-    if(n!==t)await gh(p,{message:'Remove Cloudflare script from '+p,content:encode(n),sha:x.sha});
-  }
-  for(const f of ['js/site-content.js','cloudflare/admin-worker.js','src/index.js','wrangler.jsonc','.assetsignore','_headers','my_admin_page/index.html','my_admin_page/admin.js','my_admin_page/admin.css','my_admin_page/config.js','README-ADMIN-SETUP.md']){
-    const x=await gh(f);if(!x)continue;
-    say('Deleting '+f+'…');
-    const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${f}`,{method:'DELETE',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'Remove '+f,sha:x.sha})});
-    if(!r.ok)throw new Error(r.status+' while deleting '+f);
-  }
-  await load();
-  say('Cloudflare removed.');
 });
 async function syncHeader(before){
   const Q='[data-cms-tagline], main .text-darkgrey.text-mono.my-2';
