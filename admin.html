@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src https://api.github.com https://mrrmano-admin-api.mrrmano.workers.dev">
-<title>لوحة التعديل</title>
+<title>Site admin</title>
 <style>
 body{margin:0;background:#080808;color:#eee;font:15px system-ui,sans-serif}
 header{position:sticky;top:0;background:#141414;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
@@ -13,31 +13,34 @@ button,select,input,label.b{font:inherit;background:#222;color:#eee;border:1px s
 button.main{background:#eee;color:#000}
 #msg{width:100%;color:#9fd}
 iframe{width:100%;height:75vh;border:0;background:#000}
+dialog{background:#141414;color:#eee;border:1px solid #444;border-radius:8px;max-width:min(520px,90vw)}dd{margin:0 0 10px;color:#bbb}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-<span id="login"><input id="token" type="password" placeholder="GitHub token" autocomplete="current-password"> <button class="main" id="enter">دخول</button></span>
+<button id="readme">Read me</button>
+<span id="login"><input id="token" type="password" placeholder="GitHub token" autocomplete="current-password"> <button class="main" id="enter">Sign in</button></span>
 <span id="tools" hidden>
 <select id="page"></select>
-<button class="main" id="save">حفظ ونشر</button>
-<button id="reload">تراجع عن الكل</button>
+<button class="main" id="save">Save & publish</button>
+<button id="reload">Discard changes</button>
 <br>
-<button data-a="parent">تحديد أوسع</button>
-<button data-a="up">لأعلى</button>
-<button data-a="down">لأسفل</button>
-<button data-a="copy">نسخ (قسم جديد)</button>
-<button data-a="del">حذف</button>
-<button data-a="link">رابط</button>
-<label class="b">لون النص <input type="color" id="fg"></label>
-<label class="b">لون الخلفية <input type="color" id="bg"></label>
-<label class="b">صورة بعد المحدد <input type="file" id="img" accept="image/*" hidden></label>
-<label class="b">تحديث CV <input type="file" id="cv" accept="application/pdf" hidden></label>
-<label class="b">أيقونة الموقع <input type="file" id="icon" accept="image/png,image/jpeg,image/svg+xml" hidden></label>
+<button data-a="parent">Select parent</button>
+<button data-a="up">Move up</button>
+<button data-a="down">Move down</button>
+<button data-a="copy">Duplicate</button>
+<button data-a="del">Delete</button>
+<button data-a="link">Edit link</button>
+<label class="b">Text color <input type="color" id="fg"></label>
+<label class="b">Background color <input type="color" id="bg"></label>
+<label class="b">Insert image <input type="file" id="img" accept="image/*" hidden></label>
+<label class="b">Update CV <input type="file" id="cv" accept="application/pdf" hidden></label>
+<label class="b">Site icon <input type="file" id="icon" accept="image/png,image/jpeg,image/svg+xml" hidden></label>
 </span>
-<div id="msg">ألصق التوكن ثم ادخل.</div>
+<div id="msg">Paste your token, then sign in.</div>
 </header>
+<dialog id="help"><h3>What each button does</h3><dl><dt><b>Page list</b></dt><dd>Choose which page to edit.</dd><dt><b>Save & publish</b></dt><dd>Commits this page to GitHub. Nothing on the page changes online until you press it.</dd><dt><b>Discard changes</b></dt><dd>Reloads the page and drops unsaved edits.</dd><dt><b>Select parent</b></dt><dd>Widens the selection, for example from a line to its whole section.</dd><dt><b>Move up / Move down</b></dt><dd>Reorders the selected element.</dd><dt><b>Duplicate</b></dt><dd>Copies the selection. Use it to add a new section, then edit the text.</dd><dt><b>Delete</b></dt><dd>Removes the selection.</dd><dt><b>Edit link</b></dt><dd>Changes the address of the selected link.</dd><dt><b>Text color / Background color</b></dt><dd>Colors the selection, or the whole current page if nothing is selected.</dd><dt><b>Insert image</b></dt><dd>Uploads an image and places it after the selection. Press Save afterwards.</dd><dt><b>Update CV</b></dt><dd>Replaces your CV file. Publishes immediately.</dd><dt><b>Site icon</b></dt><dd>Changes the browser tab icon on all pages. Publishes immediately.</dd></dl><form method="dialog"><button>Close</button></form></dialog>
 <iframe id="view" title="معاينة الصفحة" sandbox="allow-same-origin allow-scripts"></iframe>
 <script>
 const REPO='MRrMano/mrrmano.github.io';
@@ -60,13 +63,13 @@ async function gh(file,body){
 const b64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(s)};
 const decode=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\n/g,'')),x=>x.charCodeAt(0)));
 const encode=t=>b64(new TextEncoder().encode(t));
-const run=fn=>async e=>{try{await fn(e)}catch(err){say('خطأ: '+err.message)}};
+const run=fn=>async e=>{try{await fn(e)}catch(err){say('Error: '+err.message)}};
 
 async function load(){
   ready=false;sel=null;dirty=false;path=$('#page').value;
-  say('جار التحميل… انتظر');
+  say('Loading, please wait…');
   const f=await gh(path);
-  if(!f)throw new Error('الصفحة غير موجودة');
+  if(!f)throw new Error('Page not found');
   sha=f.sha;original=decode(f.content);
   const d=new DOMParser().parseFromString(original,'text/html');
   // Only the old KV script may run, so its current text gets saved into the page.
@@ -84,7 +87,7 @@ function start(){
   d.addEventListener('click',e=>{e.preventDefault();pick(e.target)},true);
   d.addEventListener('input',()=>dirty=true);
   ready=true;
-  say('اضغط على أي نص لتعديله. تأكد أن النص الظاهر هو الأحدث قبل الحفظ.');
+  say('Click any text to edit it. Check it is the latest text before saving.');
 }
 function pick(el){
   if(!ready)return;
@@ -109,16 +112,16 @@ const fileBytes=async f=>new Uint8Array(await f.arrayBuffer());
 const safeName=f=>'images/'+Date.now()+'.'+(f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z]/g,'');
 
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
-  if(!ready||!sel)return say('حدد عنصراً أولاً.');
+  if(!ready||!sel)return say('Select an element first.');
   const a=b.dataset.a;
   if(a==='parent')return pick(sel.parentElement);
   if(a==='up'&&sel.previousElementSibling)sel.previousElementSibling.before(sel);
   if(a==='down'&&sel.nextElementSibling)sel.nextElementSibling.after(sel);
   if(a==='copy'){const c=sel.cloneNode(true);c.removeAttribute('data-adm');sel.after(c);pick(c)}
-  if(a==='del'&&confirm('حذف العنصر المحدد؟')){sel.remove();sel=null}
+  if(a==='del'&&confirm('Delete the selected element?')){sel.remove();sel=null}
   if(a==='link'){
-    const l=sel.closest('a');if(!l)return say('حدد رابطاً.');
-    const u=prompt('الرابط',l.getAttribute('href'));
+    const l=sel.closest('a');if(!l)return say('Select a link first.');
+    const u=prompt('Link URL',l.getAttribute('href'));
     if(u&&!/^\s*(javascript|data):/i.test(u))l.setAttribute('href',u);
   }
   dirty=true;
@@ -126,6 +129,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
 for(const [id,prop] of [['#fg','color'],['#bg','background-color']])
   $(id).oninput=e=>{if(!ready)return;(sel||doc().body).style.setProperty(prop,e.target.value,'important');dirty=true};
 
+$('#readme').onclick=()=>$('#help').showModal();
 $('#enter').onclick=run(async()=>{
   token=$('#token').value.trim();
   await gh('index.html');
@@ -134,35 +138,35 @@ $('#enter').onclick=run(async()=>{
   await load();
 });
 $('#page').onchange=run(async()=>{
-  if(dirty&&!confirm('لديك تعديلات غير محفوظة. تجاهلها؟')){$('#page').value=path;return}
+  if(dirty&&!confirm('You have unsaved changes. Discard them?')){$('#page').value=path;return}
   await load();
 });
 $('#reload').onclick=run(load);
 $('#save').onclick=run(async()=>{
-  if(!ready)return say('انتظر انتهاء التحميل.');
+  if(!ready)return say('Wait until loading finishes.');
   const html=serialize();
   const j=await gh(path,{message:'Edit '+path+' from admin',content:encode(html),sha});
   sha=j.content.sha;original=html;dirty=false;
-  say('تم الحفظ. يظهر على الموقع خلال دقائق.');
+  say('Saved. It will appear on the site in a few minutes.');
 });
 $('#cv').onchange=run(async e=>{
   const f=e.target.files[0];if(!f)return;
-  say('جار رفع الـCV…');
+  say('Uploading CV…');
   await putFile('files/Moamen-Hamed-CV.pdf',b64(await fileBytes(f)),'Update CV');
-  e.target.value='';say('تم تحديث الـCV.');
+  e.target.value='';say('CV updated.');
 });
 $('#img').onchange=run(async e=>{
-  const f=e.target.files[0];if(!f||!ready||!sel)return say('حدد مكان الصورة أولاً.');
-  const name=safeName(f);say('جار رفع الصورة…');
+  const f=e.target.files[0];if(!f||!ready||!sel)return say('Select where the image goes first.');
+  const name=safeName(f);say('Uploading image…');
   await putFile(name,b64(await fileBytes(f)),'Add image');
   const img=doc().createElement('img');img.src=name;img.alt='';img.style.maxWidth='100%';
   sel.after(img);dirty=true;e.target.value='';
-  say('أضيفت الصورة. اضغط حفظ (قد لا تظهر في المعاينة فوراً).');
+  say('Image added. Press Save (it may not show in the preview yet).');
 });
 $('#icon').onchange=run(async e=>{
   const f=e.target.files[0];if(!f)return;
-  if(dirty)return say('احفظ تعديلاتك أولاً.');
-  const name=safeName(f);say('جار تغيير الأيقونة…');
+  if(dirty)return say('Save your changes first.');
+  const name=safeName(f);say('Changing the icon…');
   await putFile(name,b64(await fileBytes(f)),'Add site icon');
   for(const p of PAGES){
     const x=await gh(p);if(!x)continue;
