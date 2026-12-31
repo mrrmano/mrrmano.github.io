@@ -23,7 +23,12 @@
     }
     const tagline = document.querySelector("[data-cms-tagline]") ||
       document.querySelector("main .text-darkgrey.text-mono.my-2");
-    if (tagline && typeof data.tagline === "string") tagline.textContent = data.tagline;
+    if (tagline && typeof data.tagline === "string") {
+      tagline.textContent = data.tagline;
+      document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach((meta) => {
+        meta.setAttribute("content", data.tagline);
+      });
+    }
     document.querySelectorAll("[data-cms-home]").forEach((node) => {
       const index = Number(node.getAttribute("data-cms-home"));
       const value = data.homeParagraphs && data.homeParagraphs[index];
@@ -103,5 +108,12 @@
       }
     }
   };
-  render().catch((error) => console.warn("Portfolio CMS content could not be loaded; showing static page content.", error));
+  render().then(() => {
+    document.documentElement.classList.remove("cms-pending");
+    document.documentElement.classList.add("cms-ready");
+  }).catch((error) => {
+    // Reveal the static fallback only if the CMS request genuinely fails.
+    document.documentElement.classList.remove("cms-pending");
+    console.warn("Portfolio CMS content could not be loaded; showing static page content.", error);
+  });
 })();
