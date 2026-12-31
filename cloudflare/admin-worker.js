@@ -165,7 +165,10 @@ export default {
       return json({ ok: true, token: await issueToken(env.SESSION_SECRET), expiresIn: 7200 }, 200, origin);
     }
 
-    const session = await verifyToken(request, env.SESSION_SECRET || "");
+    if (!env.SESSION_SECRET || !env.GITHUB_TOKEN) {
+      return json({ error: "Backend secrets are not configured yet." }, 503, origin);
+    }
+    const session = await verifyToken(request, env.SESSION_SECRET);
     if (!session) return json({ error: "Unauthorized" }, 401, origin);
     if (url.pathname === "/api/session" && request.method === "GET") {
       return json({ authenticated: true, username: ADMIN_USER, expiresAt: session.exp }, 200, origin);
