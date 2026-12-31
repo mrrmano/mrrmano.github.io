@@ -21,6 +21,8 @@
       const value = data.homeParagraphs && data.homeParagraphs[index];
       if (typeof value === "string") node.textContent = value;
     });
+    const projectsIntro = document.querySelector("[data-cms-projects-intro]");
+    if (projectsIntro && typeof data.projectsIntro === "string") projectsIntro.textContent = data.projectsIntro;
     const profileLabel = Array.from(document.querySelectorAll("b.section-label"))
       .find((node) => node.textContent.trim() === "Profiles");
     const profileList = profileLabel && profileLabel.nextElementSibling;
@@ -72,14 +74,12 @@
     }
     const projectColumn = document.querySelector("main .col-xl-6");
     if (projectColumn && Array.isArray(data.projects) && data.projects.length) {
-      const placeholder = Array.from(projectColumn.querySelectorAll("p"))
-        .find((node) => node.textContent.trim() === "Coming Soon.");
-      if (placeholder) {
-        const following = placeholder.nextElementSibling;
-        placeholder.hidden = true;
+      const intro = projectColumn.querySelector("[data-cms-projects-intro]");
+      if (intro) {
+        const following = intro.nextElementSibling;
         if (following && following.tagName === "P") following.hidden = true;
         const holder = make("div", "cms-projects-list");
-        (following || placeholder).after(holder);
+        intro.after(holder);
         data.projects.forEach((item) => {
           const card = make("article", "mt-5 text-grey text-spacey");
           card.append(make("h2", "h4", item.title || "Project"));
@@ -95,5 +95,5 @@
       }
     }
   };
-  render().catch(() => {});
+  render().catch((error) => console.warn("Portfolio CMS content could not be loaded; showing static page content.", error));
 })();

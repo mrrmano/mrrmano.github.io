@@ -63,6 +63,7 @@
         '<div class="field-grid">'+inputHtml+'</div></article>';
     }).join("");
     editorContent.innerHTML='<p class="section-intro">'+labels[section][1]+'</p>'+
+      (section==="projects" ? '<label>Projects intro<input data-edit="projectsIntro" value="'+escapeHtml(content.projectsIntro||"")+'"></label>' : '')+
       (list||'<div class="empty">No entries yet. Add the first one below.</div>')+
       '<button class="add" data-add="'+section+'">+ Add entry</button>';
   }
@@ -91,6 +92,7 @@
   editorContent.addEventListener("input",(event)=>{
     const target=event.target;
     if(target.dataset.edit==="tagline") content.tagline=target.value;
+    if(target.dataset.edit==="projectsIntro") content.projectsIntro=target.value;
     if(target.dataset.homeIndex!==undefined) content.homeParagraphs[Number(target.dataset.homeIndex)]=target.value;
     if(target.dataset.list && content[target.dataset.list] && content[target.dataset.list][Number(target.dataset.index)]) {
       content[target.dataset.list][Number(target.dataset.index)][target.dataset.field]=target.value;
@@ -114,8 +116,8 @@
     }
   });
   $("#save").addEventListener("click",async()=>{
-    setStatus(saveStatus,"Saving to GitHub","");
-    try{await api("/api/content",{method:"PUT",body:JSON.stringify(content)});setStatus(saveStatus,"Saved. GitHub commit created.","success");}
+    setStatus(saveStatus,"Saving to Cloudflare KV","");
+    try{await api("/api/content",{method:"PUT",body:JSON.stringify(content)});setStatus(saveStatus,"Saved to Cloudflare KV.","success");}
     catch(error){setStatus(saveStatus,error.message,"error");}
   });
   $("#logout").addEventListener("click",()=>{
