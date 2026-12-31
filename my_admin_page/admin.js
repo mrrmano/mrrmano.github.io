@@ -1,0 +1,130 @@
+(() => {
+  const API = window.ADMIN_API_BASE || "";
+  const $ = (selector) => document.querySelector(selector);
+  const loginScreen = $("#login-screen"), dashboard = $("#dashboard");
+  const loginForm = $("#login-form"), loginStatus = $("#login-status");
+  const editorContent = $("#editor-content"), saveStatus = $("#save-status");
+  const sectionTitle = $("#section-title"), sectionKicker = $("#section-kicker");
+  let token = sessionStorage.getItem("admin-session") || "";
+  let content = null, activeSection = "home";
+  const fields = {
+    projects: [["title","Project title","text"],["url","Project URL (HTTPS)","url"],["description","Description","textarea"]],
+    profiles: [["platform","Platform","text"],["url","Profile URL (HTTPS)","url"],["handle","Username / handle","text"]],
+    experience: [["role","Role","text"],["organization","Organization","text"],["type","Type","text"],["period","Period","text"],["location","Location","text"],["description","Description","textarea"]],
+    certifications: [["name","Certification","text"],["issuer","Issuer","text"],["url","Verification URL (HTTPS)","url"]]
+  };
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) =>
+      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+  }
+  async function api(path, options) {
+    if (!API || API.includes("PLACEHOLDER")) throw new Error("Cloudflare API URL is not configured yet.");
+    const opts = options || {};
+    const headers = Object.assign({"Content-Type":"application/json"}, opts.headers || {});
+    if (token) headers.Authorization = "Bearer " + token;
+    const response = await fetch(API + path, Object.assign({}, opts, {headers,mode:"cors",cache:"no-store"}));
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || ("Request failed (" + response.status + ")"));
+    return data;
+  }
+  function setStatus(node, message, kind) {
+    node.textContent = message || "";
+    node.className = "status" + (kind ? " " + kind : "");
+  }
+  function showDashboard(){loginScreen.hidden=true;dashboard.hidden=false;}
+  function showLogin(){dashboard.hidden=true;loginScreen.hidden=false;}
+  function renderHome() {
+    editorContent.innerHTML =
+      '<p class="section-intro">Update the shared headline and the three paragraphs on the home page.</p>' +
+      '<label>Headline / tagline<input data-edit="tagline" value="' + escapeHtml(content.tagline) + '"></label>' +
+      '<div class="field-grid">' + (content.homeParagraphs || []).map((value,index) =>
+        '<label class="wide">Introduction paragraph ' + (index+1) +
+        '<textarea data-home-index="' + index + '">' + escapeHtml(value) + '</textarea></label>'
+      ).join("") + '</div>';
+  }
+  function renderArray(section) {
+    const items=content[section]||[];
+    const labels={
+      projects:["Projects","Add and update the project cards shown on the Projects page."],
+      profiles:["Profiles","Manage the public profile links."],
+      experience:["Experience","Manage roles, dates, locations and descriptions."],
+      certifications:["Certifications","Manage certificate names, issuers and verification links."]
+    };
+    const list=items.map((item,index)=>{
+      const inputHtml=fields[section].map(([key,label,type])=>{
+        const value=escapeHtml(item[key]||"");
+        const control=type==="textarea"
+          ? '<textarea data-list="'+section+'" data-index="'+index+'" data-field="'+key+'">'+value+'</textarea>'
+          : '<input type="'+type+'" data-list="'+section+'" data-index="'+index+'" data-field="'+key+'" value="'+value+'">';
+        return '<label class="'+(type==="textarea"?"wide":"")+'">'+label+control+'</label>';
+      }).join("");
+      return '<article class="entry-card"><div class="entry-head"><span>ENTRY '+String(index+1).padStart(2,"0")+
+        '</span><button class="remove" data-remove="'+section+'" data-index="'+index+'">Remove</button></div>' +
+        '<div class="field-grid">'+inputHtml+'</div></article>';
+    }).join("");
+    editorContent.innerHTML='<p class="section-intro">'+labels[section][1]+'</p>'+
+      (list||'<div class="empty">No entries yet. Add the first one below.</div>')+
+      '<button class="add" data-add="'+section+'">+ Add entry</button>';
+  }
+  function renderSection(section) {
+    activeSection=section;
+    const order=["home","projects","profiles","experience","certifications"];
+    const names={home:"Home",projects:"Projects",profiles:"Profiles",experience:"Experience",certifications:"Certifications"};
+    sectionTitle.textContent=names[section]; sectionKicker.textContent="PAGE / 0"+(order.indexOf(section)+1);
+    document.querySelectorAll("[data-section]").forEach((button)=>button.classList.toggle("active",button.dataset.section===section));
+    if(section==="home") renderHome(); else renderArray(section);
+    setStatus(saveStatus,"","");
+  }
+  async function loadContent() {
+    const result=await api("/api/content",{method:"GET"});
+    content=result.content; showDashboard(); renderSection("home");
+  }
+  loginForm.addEventListener("submit",async(event)=>{
+    event.preventDefault(); setStatus(loginStatus,"Authenticating","");
+    try{
+      const result=await api("/api/login",{method:"POST",body:JSON.stringify({username:$("#username").value.trim(),password:$("#password").value})});
+      token=result.token; sessionStorage.setItem("admin-session",token); $("#password").value="";
+      await loadContent();
+    }catch(error){setStatus(loginStatus,error.message,"error");}
+  });
+  document.querySelectorAll("[data-section]").forEach((button)=>button.addEventListener("click",()=>renderSection(button.dataset.section)));
+  editorContent.addEventListener("input",(event)=>{
+    const target=event.target;
+    if(target.dataset.edit==="tagline") content.tagline=target.value;
+    if(target.dataset.homeIndex!==undefined) content.homeParagraphs[Number(target.dataset.homeIndex)]=target.value;
+    if(target.dataset.list && content[target.dataset.list] && content[target.dataset.list][Number(target.dataset.index)]) {
+      content[target.dataset.list][Number(target.dataset.index)][target.dataset.field]=target.value;
+    }
+    setStatus(saveStatus,"Unsaved changes","");
+  });
+  editorContent.addEventListener("click",(event)=>{
+    const addSection=event.target.dataset.add, removeSection=event.target.dataset.remove;
+    if(addSection){
+      const defaults={
+        projects:{title:"",url:"",description:""},
+        profiles:{platform:"",url:"",handle:""},
+        experience:{role:"",organization:"",type:"",period:"",location:"",description:""},
+        certifications:{name:"",issuer:"",url:""}
+      };
+      content[addSection].push(defaults[addSection]); renderSection(addSection); setStatus(saveStatus,"Unsaved changes","");
+    }
+    if(removeSection){
+      content[removeSection].splice(Number(event.target.dataset.index),1);
+      renderSection(removeSection); setStatus(saveStatus,"Unsaved changes","");
+    }
+  });
+  $("#save").addEventListener("click",async()=>{
+    setStatus(saveStatus,"Saving to GitHub","");
+    try{await api("/api/content",{method:"PUT",body:JSON.stringify(content)});setStatus(saveStatus,"Saved. GitHub commit created.","success");}
+    catch(error){setStatus(saveStatus,error.message,"error");}
+  });
+  $("#logout").addEventListener("click",()=>{
+    token="";content=null;sessionStorage.removeItem("admin-session");showLogin();
+  });
+  if(token && API && !API.includes("PLACEHOLDER")){
+    api("/api/session",{method:"GET"}).then(loadContent).catch(()=>{token="";sessionStorage.removeItem("admin-session");showLogin();});
+  } else {
+    showLogin();
+    if(API.includes("PLACEHOLDER")) setStatus(loginStatus,"Backend URL will be added after Cloudflare setup.","");
+  }
+})();

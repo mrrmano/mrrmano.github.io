@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080808">
+  <title>MRrMano · Admin</title>
+  <link rel="stylesheet" href="admin.css?v=1">
+  <script src="config.js?v=1" defer></script>
+  <script src="admin.js?v=1" defer></script>
+</head>
+<body>
+  <div class="ambient"></div>
+  <main class="shell">
+    <section id="login-screen" class="login-card">
+      <div class="eyebrow">MRrMANO / PRIVATE CONSOLE</div>
+      <h1>Admin<span>_</span></h1>
+      <p class="muted">Sign in to manage the portfolio content.</p>
+      <form id="login-form">
+        <label>Username<input id="username" name="username" autocomplete="username" value="mrrmano" required></label>
+        <label>Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Authenticate <span>→</span></button>
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+      <a class="back-link" href="../">← Back to website</a>
+    </section>
+    <section id="dashboard" class="dashboard" hidden>
+      <header class="topbar">
+        <div><div class="eyebrow">MRrMANO / CONTENT MANAGEMENT</div><h1>Control<span>_</span>Panel</h1></div>
+        <div class="top-actions"><a href="../" target="_blank" rel="noopener">View website ↗</a><button id="logout" class="ghost">Sign out</button></div>
+      </header>
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="side-label">PAGES</div>
+          <button data-section="home" class="nav-item active">01 <span>Home</span></button>
+          <button data-section="projects" class="nav-item">02 <span>Projects</span></button>
+          <button data-section="profiles" class="nav-item">03 <span>Profiles</span></button>
+          <button data-section="experience" class="nav-item">04 <span>Experience</span></button>
+          <button data-section="certifications" class="nav-item">05 <span>Certifications</span></button>
+          <div class="side-note">Changes are committed to the website repository. WriteUps remain managed by the Medium sync workflow.</div>
+        </aside>
+        <section class="editor">
+          <div class="editor-heading">
+            <div><div class="eyebrow" id="section-kicker">PAGE / 01</div><h2 id="section-title">Home</h2></div>
+            <div class="editor-actions"><span id="save-status" class="status"></span><button id="save" class="primary">Save changes ↑</button></div>
+          </div>
+          <div id="editor-content" class="editor-content"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
