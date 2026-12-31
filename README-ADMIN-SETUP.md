@@ -1,6 +1,8 @@
 # Admin CMS setup
 
-The admin interface is being prepared on an isolated feature branch. It does not publish to the live main branch until reviewed and merged.
+The admin interface is prepared on an isolated feature branch. It does not publish to the live main branch until reviewed and merged.
+
+Worker endpoint: https://mrrmano-admin-api.mrrmano.workers.dev
 
 ## Architecture
 - Static admin interface: /my_admin_page/ on GitHub Pages.
