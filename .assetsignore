@@ -1,9 +1,0 @@
-.github/
-.gitignore
-.nojekyll
-.htaccess
-README*.md
-cloudflare/
-scripts/
-src/
-wrangler.jsonc
