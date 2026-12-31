@@ -37,6 +37,7 @@
     editorContent.innerHTML =
       '<p class="section-intro">Update the shared headline and the three paragraphs on the home page.</p>' +
       '<label>Headline / tagline<input data-edit="tagline" value="' + escapeHtml(content.tagline) + '"></label>' +
+      '<label>Website tab icon URL (HTTPS)<input type="url" data-edit="faviconUrl" placeholder="https://example.com/favicon.png" value="' + escapeHtml(content.faviconUrl || "") + '"></label>' +
       '<div class="field-grid">' + (content.homeParagraphs || []).map((value,index) =>
         '<label class="wide">Introduction paragraph ' + (index+1) +
         '<textarea data-home-index="' + index + '">' + escapeHtml(value) + '</textarea></label>'
@@ -59,7 +60,7 @@
         return '<label class="'+(type==="textarea"?"wide":"")+'">'+label+control+'</label>';
       }).join("");
       return '<article class="entry-card"><div class="entry-head"><span>ENTRY '+String(index+1).padStart(2,"0")+
-        '</span><button class="remove" data-remove="'+section+'" data-index="'+index+'">Remove</button></div>' +
+        '</span><div class="entry-controls"><button type="button" class="move" data-move="-1" data-section="'+section+'" data-index="'+index+'" aria-label="Move entry up" title="Move up">↑</button><button type="button" class="move" data-move="1" data-section="'+section+'" data-index="'+index+'" aria-label="Move entry down" title="Move down">↓</button><button class="remove" data-remove="'+section+'" data-index="'+index+'">Remove</button></div></div>' +
         '<div class="field-grid">'+inputHtml+'</div></article>';
     }).join("");
     editorContent.innerHTML='<p class="section-intro">'+labels[section][1]+'</p>'+
@@ -92,6 +93,7 @@
   editorContent.addEventListener("input",(event)=>{
     const target=event.target;
     if(target.dataset.edit==="tagline") content.tagline=target.value;
+    if(target.dataset.edit==="faviconUrl") content.faviconUrl=target.value.trim();
     if(target.dataset.edit==="projectsIntro") content.projectsIntro=target.value;
     if(target.dataset.homeIndex!==undefined) content.homeParagraphs[Number(target.dataset.homeIndex)]=target.value;
     if(target.dataset.list && content[target.dataset.list] && content[target.dataset.list][Number(target.dataset.index)]) {
@@ -100,7 +102,8 @@
     setStatus(saveStatus,"Unsaved changes","");
   });
   editorContent.addEventListener("click",(event)=>{
-    const addSection=event.target.dataset.add, removeSection=event.target.dataset.remove;
+    const button=event.target.closest("button"); if(!button) return;
+    const addSection=button.dataset.add, removeSection=button.dataset.remove, moveDirection=button.dataset.move, moveSection=button.dataset.section;
     if(addSection){
       const defaults={
         projects:{title:"",url:"",description:""},
@@ -111,8 +114,15 @@
       content[addSection].push(defaults[addSection]); renderSection(addSection); setStatus(saveStatus,"Unsaved changes","");
     }
     if(removeSection){
-      content[removeSection].splice(Number(event.target.dataset.index),1);
+      content[removeSection].splice(Number(button.dataset.index),1);
       renderSection(removeSection); setStatus(saveStatus,"Unsaved changes","");
+    }
+    if(moveDirection && moveSection){
+      const list=content[moveSection], from=Number(button.dataset.index), to=from+Number(moveDirection);
+      if(Array.isArray(list) && to>=0 && to<list.length){
+        [list[from],list[to]]=[list[to],list[from]];
+        renderSection(moveSection); setStatus(saveStatus,"Unsaved changes — order updated","");
+      }
     }
   });
   $("#save").addEventListener("click",async()=>{
