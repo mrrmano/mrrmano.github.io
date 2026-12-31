@@ -10,7 +10,13 @@
     return node;
   };
   const render = async () => {
-    const response = await fetch("https://mrrmano-admin-api.mrrmano.workers.dev/api/public", { cache: "no-store" });
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch("https://mrrmano-admin-api.mrrmano.workers.dev/api/public", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
     if (!response.ok) throw new Error("CMS content unavailable");
     const data = await response.json();
     const iconHref = data.faviconUploaded === true
@@ -107,13 +113,11 @@
         });
       }
     }
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
   };
-  render().then(() => {
-    document.documentElement.classList.remove("cms-pending");
-    document.documentElement.classList.add("cms-ready");
-  }).catch((error) => {
-    // Reveal the static fallback only if the CMS request genuinely fails.
-    document.documentElement.classList.remove("cms-pending");
+  render().catch((error) => {
     console.warn("Portfolio CMS content could not be loaded; showing static page content.", error);
   });
 })();
